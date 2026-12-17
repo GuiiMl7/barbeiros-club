@@ -1,0 +1,442 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Barbeiros Club: cortes de cabelo, barba e planos exclusivos para você. Agende seu horário!">
+    <title>Barbeiros Club | Barbearia</title>
+
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Barbeiros Club | Barbearia">
+    <meta property="og:description" content="Cortes de cabelo, barba e planos exclusivos. Projeto demonstrativo.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111'/%3E%3Cpath d='M5 23V9l6 6 5-8 5 8 6-6v14z' fill='%23d39833'/%3E%3C/svg%3E">
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/pt.js"></script>
+</head>
+
+<body>
+
+    <!-- Cabeçalho -->
+    <header>
+        <h1>
+            <i class="fa-solid fa-crown"></i>
+            Barbeiros Club
+        </h1>
+
+        <div class="menu">
+            <button class="botao-menu" id="botaoMenu" aria-label="Abrir menu" aria-expanded="false" aria-controls="menuOpcoes">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+
+            <nav class="menu-opcoes" id="menuOpcoes">
+                <a href="#inicio">Início</a>
+                <a href="#servicos">Serviços</a>
+                <a href="#agendamento">Agendar Horário</a>
+                <a href="#galeria">Nossa Arte</a>
+                <a href="#assinaturas">Assinaturas</a>
+                <a href="#sobre">Sobre Nós</a>
+                <a href="#avaliacoes">Avaliações</a>
+                <a href="#localizacao">Localização</a>
+                <a href="#contato">Contato</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Banner principal -->
+    <main>
+    <div id="inicio" class="hero">
+        <div class="hero-conteudo">
+            <h2>Seu novo corte começa aqui!</h2>
+            <p>Estilo, qualidade e personalidade em um só lugar.</p>
+
+            <a
+                href="#contato" data-whatsapp=""
+                class="botao-agendar"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Agendar horário
+            </a>
+        </div>
+    </div>
+
+    <!-- Serviços -->
+    <section id="servicos">
+        <h2>Nossos serviços</h2>
+        <p class="servicos-descricao">Escolha o serviço ideal para você.</p>
+
+        <div class="servicos-container">
+
+            <div class="card">
+                <i class="fa-solid fa-scissors"></i>
+                <h3>Corte de cabelo</h3>
+                <p>Mude seu estilo e aumente sua autoestima.</p>
+
+                <div class="preco">
+                    <span>R$ 45,00</span>
+                    <small>Por Sessão</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <i class="fa-solid fa-user"></i>
+                <h3>Barba</h3>
+                <p>Modelagem e acabamento completo.</p>
+
+                <div class="preco">
+                    <span>R$ 25,00</span>
+                    <small>Por Sessão</small>
+                </div>
+            </div>
+
+            <div class="card">
+                <i class="fa-solid fa-crown"></i>
+                <h3>Corte + Barba</h3>
+                <p>Renove seu visual com um corte e uma barba bem alinhados.</p>
+
+                <div class="preco">
+                    <span>R$ 70,00</span>
+                    <small>Por Sessão</small>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+<!-- Agendamento -->
+<section id="agendamento">
+
+    <h2>Agende seu Horário</h2>
+
+    <p class="agendamento-descricao">
+        Escolha seu serviço e solicite seu horário.
+    </p>
+
+    <form id="formAgendamento" novalidate>
+
+        <div class="campo-agendamento">
+            <label for="nomeCliente">Seu nome</label>
+            <input
+                type="text"
+                id="nomeCliente"
+                placeholder="Digite seu nome"
+                required
+            >
+        </div>
+
+        <div class="campo-agendamento">
+            <label for="servicoEscolhido">Escolha o serviço</label>
+
+            <select id="servicoEscolhido" required>
+                <option value="">Selecione um serviço</option>
+                <option value="Corte de cabelo - R$ 45,00">
+                    Corte de cabelo - R$ 45,00
+                </option>
+                <option value="Barba - R$ 25,00">
+                    Barba - R$ 25,00
+                </option>
+                <option value="Corte + Barba - R$ 70,00">
+                    Corte + Barba - R$ 70,00
+                </option>
+            </select>
+        </div>
+
+<div class="campo-agendamento">
+    <label for="dataAgendamento">Escolha a data</label>
+
+    <input
+        type="text"
+        id="dataAgendamento"
+        placeholder="DD/MM/AAAA"
+        required
+        readonly
+    >
+</div>
+
+        <div class="campo-agendamento">
+            <label for="horarioAgendamento">Escolha o horário</label>
+            <input
+                type="time"
+                id="horarioAgendamento"
+                required
+            >
+            <small class="dica-horario">Seg a sex: 07:30 às 19:00 · Sáb: 08:30 às 17:30</small>
+        </div>
+
+        <button type="submit" class="botao-confirmar">
+            Solicitar Agendamento
+        </button>
+
+        <p class="mensagem-agendamento" id="mensagemAgendamento" role="status"></p>
+
+    </form>
+
+</section>
+
+<!-- Galeria de Cortes -->
+<section id="galeria">
+
+    <h2>Nossa Arte</h2>
+
+    <p class="galeria-descricao">
+        Estilo, personalidade e precisão em cada detalhe.
+    </p>
+
+    <div class="galeria-container">
+
+        <div class="galeria-item">
+            <img loading="lazy" src="imagens/degradeM.jpg" alt="Corte degradê masculino">
+            <h3>Degradê</h3>
+        </div>
+
+        <div class="galeria-item">
+            <img loading="lazy" src="imagens/Modcut.jpg" alt="Corte masculino moderno">
+            <h3>Mod Cut</h3>
+        </div>
+
+        <div class="galeria-item">
+            <img loading="lazy" src="imagens/SocialM.jpg" alt="Corte social masculino">
+            <h3>Social masculino</h3>
+        </div>
+
+        <div class="galeria-item">
+            <img loading="lazy" src="imagens/Barba.jpg" alt="Barba masculina alinhada">
+            <h3>Barba alinhada</h3>
+        </div>
+
+        <div class="galeria-item">
+            <img loading="lazy" src="imagens/TaperF.jpg" alt="Taper fade masculino">
+            <h3>Taper fade</h3>
+        </div>
+
+        <div class="galeria-item">
+            <img loading="lazy" src="imagens/SocialBarba.jpg" alt="Social e Barba">
+            <h3>Social e Barba</h3>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Visualização ampliada -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Foto ampliada">
+    <button id="fecharLightbox" aria-label="Fechar imagem">
+        &times;
+    </button>
+
+    <img src="" alt="Imagem ampliada" id="imagemAmpliada">
+</div>
+
+<!-- Clube de Assinaturas -->
+<section id="assinaturas">
+
+    <h2>Clube de Assinaturas</h2>
+
+    <p class="assinaturas-descricao">
+        Mais estilo, mais vantagens e economia todos os meses.
+    </p>
+
+    <div class="assinaturas-container">
+
+        <!-- Plano Só Cabelo -->
+        <div class="plano-card">
+            <i class="fa-solid fa-scissors"></i>
+            <h3>Só Cabelo</h3>
+            <h4>R$ 81,00 <small>/ mês</small></h4>
+            <p>2 cortes de cabelo por mês.</p>
+            <span>10% de desconto</span>
+<a class="botao-assinatura"
+   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Só Cabelo de R$ 81,00."
+   target="_blank"
+   rel="noopener noreferrer">
+   Assinar plano
+</a>
+        </div>
+
+        <!-- Plano Só Barba -->
+        <div class="plano-card">
+            <i class="fa-solid fa-user"></i>
+            <h3>Só Barba</h3>
+            <h4>R$ 45,00 <small>/ mês</small></h4>
+            <p>2 serviços de barba por mês.</p>
+            <span>10% de desconto</span>
+<a class="botao-assinatura"
+   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Só Barba de R$ 45,00."
+   target="_blank"
+   rel="noopener noreferrer">
+   Assinar plano
+</a>
+        </div>
+
+        <!-- Plano Completo -->
+        <div class="plano-card">
+            <span class="plano-destaque">MAIS COMPLETO</span>
+            <i class="fa-solid fa-crown"></i>
+            <h3>Completo</h3>
+            <h4>R$ 126,00 <small>/ mês</small></h4>
+            <p>2 sessões de corte + barba.</p>
+            <span>10% de desconto</span>
+<a class="botao-assinatura"
+   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Completo de R$ 126,00."
+   target="_blank"
+   rel="noopener noreferrer">
+   Assinar plano
+</a>
+        </div>
+
+        <!-- Plano Dupla -->
+        <div class="plano-card">
+            <i class="fa-solid fa-users"></i>
+            <h3>Dupla</h3>
+            <h4>R$ 153,00 <small>/ mês</small></h4>
+            <p>4 cortes por mês para duas pessoas.</p>
+            <span>15% de desconto</span>
+<a class="botao-assinatura"
+   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Dupla de R$ 153,00."
+   target="_blank"
+   rel="noopener noreferrer">
+   Assinar plano
+</a>
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Seção Sobre Nós -->
+<section id="sobre">
+    <h2>Sobre Nós</h2>
+    <p>
+        A Barbeiros Club é o lugar ideal para quem busca
+        estilo, qualidade e um atendimento diferenciado.
+        Nosso objetivo é valorizar sua personalidade
+        através de um excelente corte.
+    </p>
+</section>
+
+
+<!-- SEÇÃO DE AVALIAÇÕES -->
+<section id="avaliacoes">
+
+    <h2>O que nossos clientes dizem</h2>
+
+    <p class="avaliacoes-descricao">
+        A satisfação dos nossos clientes é o nosso maior reconhecimento.
+    </p>
+
+    <div class="avaliacoes-container">
+
+        <div class="avaliacao-card">
+            <i class="fa-solid fa-quote-right aspas"></i>
+
+            <div class="estrelas" role="img" aria-label="5 de 5 estrelas">
+                ★★★★★
+            </div>
+
+            <p>
+                "Excelente atendimento! Corte impecável e ambiente muito agradável."
+            </p>
+
+            <h3>Cliente 01</h3>
+            <span>Cliente Barbeiros Club</span>
+        </div>
+
+        <div class="avaliacao-card">
+            <i class="fa-solid fa-quote-right aspas"></i>
+
+            <div class="estrelas" role="img" aria-label="5 de 5 estrelas">
+                ★★★★★
+            </div>
+
+            <p>
+                "Profissionais muito atenciosos. Sempre saio satisfeito com o resultado."
+            </p>
+
+            <h3>Cliente 02</h3>
+            <span>Cliente Barbeiros Club</span>
+        </div>
+
+        <div class="avaliacao-card">
+            <i class="fa-solid fa-quote-right aspas"></i>
+
+            <div class="estrelas" role="img" aria-label="5 de 5 estrelas">
+                ★★★★★
+            </div>
+
+            <p>
+                "Ótimo custo-benefício, ambiente moderno e serviço de qualidade."
+            </p>
+
+            <h3>Cliente 03</h3>
+            <span>Cliente Barbeiros Club</span>
+        </div>
+
+    </div>
+<div class="avaliar-container">
+    <p>Já conhece nosso trabalho?</p>
+
+    <a href="#contato" data-whatsapp="Olá! Gostaria de deixar uma avaliação sobre meu atendimento."
+       target="_blank"
+       rel="noopener noreferrer"
+       class="botao-avaliar">
+        <i class="fa-solid fa-star"></i>
+        Deixe sua avaliação
+    </a>
+</div>
+</section>
+
+
+<!-- Seção Localização -->
+<section id="localizacao">
+    <h2>Onde nos encontrar</h2>
+
+    <p>
+        Venha conhecer a Barbeiros Club!
+        Estamos esperando por você.
+    </p>
+
+    <p>
+        <i class="fa-solid fa-location-dot"></i>
+        Garanhuns - PE
+    </p>
+
+</section>
+
+
+<!-- Seção Contato -->
+<section id="contato">
+    <h2>Entre em contato</h2>
+
+    <p>Estamos prontos para atender você!</p>
+
+    <div class="contato-info">
+        <p>
+            <i class="fa-brands fa-whatsapp"></i>
+            <span id="numeroWhatsapp"></span>
+        </p>
+
+        <p>
+            <i class="fa-solid fa-clock"></i>
+            Atendimento com horário agendado
+        </p>
+    </div>
+</section>
+
+    </main>
+
+    <!-- Rodapé -->
+    <footer>
+        <p>© 2026 Barbeiros Club. Todos os direitos reservados.</p>
+        <p class="aviso-ficticio">Projeto fictício criado para portfólio. Avaliações ilustrativas.</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
