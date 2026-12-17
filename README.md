@@ -2,7 +2,7 @@
 
 Site conceitual de uma barbearia **fictícia**, criado para praticar desenvolvimento front-end. Avaliações, planos, preços e horários são ilustrativos.
 
-**Site publicado:** [(https://github.com/GuiiMl7/barbeiros-club.git)](https://GuiiMl7.github.io/barbeiros-club/)
+**Site publicado:** https://GuiiMl7.github.io/barbeiros-club/
 
 ## Capturas
 
