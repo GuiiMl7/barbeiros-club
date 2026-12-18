@@ -127,19 +127,49 @@ if (lightbox && imagemAmpliada && fecharLightbox) {
 
 
 /* ==============================
+   BARBEIROS E HORÁRIOS (fictícios)
+   Para mudar nomes, dias ou horários, edite só este bloco
+   Dias: 0 = domingo, 1 = segunda ... 6 = sábado
+============================== */
+
+const BARBEIROS = {
+    carlos: { nome: "Carlos", dias: [1, 2, 3, 4, 5] },
+    rafael: { nome: "Rafael", dias: [2, 3, 4, 5, 6] },
+    diego: { nome: "Diego", dias: [1, 3, 5, 6] }
+};
+
+const HORARIOS = {
+    semana: { abre: "07:30", fecha: "19:00" },
+    sabado: { abre: "08:30", fecha: "17:30" }
+};
+
+const INTERVALO = 30; // minutos entre um horário e outro
+
+let barbeiroAtual = null; // guarda o barbeiro escolhido no formulário
+
+// Diz se a data pode ser escolhida no calendário
+function atendeNoDia(data) {
+    if (!barbeiroAtual) return false;
+    return BARBEIROS[barbeiroAtual].dias.includes(data.getDay());
+}
+
+
+/* ==============================
    CALENDÁRIO PERSONALIZADO
 ============================== */
 
 const campoData = document.getElementById("dataAgendamento");
+let calendario = null;
 
 if (campoData && typeof flatpickr !== "undefined") {
-    flatpickr(campoData, {
+    calendario = flatpickr(campoData, {
         dateFormat: "d/m/Y",
         minDate: "today",
         locale: "pt",
-        disable: [data => data.getDay() === 0], // fecha aos domingos
+        disable: [data => !atendeNoDia(data)], // só os dias do barbeiro
         disableMobile: true,
-        allowInput: false
+        allowInput: false,
+        onChange: () => mostrarHorarios()
     });
 }
 
@@ -171,13 +201,13 @@ document.addEventListener("keydown", evento => {
    AGENDAMENTO PELO WHATSAPP
 ============================== */
 
-const HORARIOS = {
-    semana: { abre: "07:30", fecha: "19:00" },
-    sabado: { abre: "08:30", fecha: "17:30" }
-};
-
 const formAgendamento = document.getElementById("formAgendamento");
 const mensagem = document.getElementById("mensagemAgendamento");
+const campoBarbeiro = document.getElementById("barbeiroEscolhido");
+const diasBarbeiro = document.getElementById("diasBarbeiro");
+const listaHorarios = document.getElementById("listaHorarios");
+
+const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 // Mostra um aviso. Se receber um campo, é erro e o foco vai para ele
 function avisar(texto, campo) {
@@ -186,7 +216,114 @@ function avisar(texto, campo) {
     if (campo) campo.focus();
 }
 
-if (formAgendamento && mensagem && campoData) {
+// Lê a data do campo (dd/mm/aaaa) e devolve um Date
+function lerData() {
+    const [dia, mes, ano] = campoData.value.split("/").map(Number);
+    return new Date(ano, mes - 1, dia);
+}
+
+// Transforma [1, 3, 5] em "seg, qua e sex"
+function listarDias(dias) {
+    const nomes = dias.map(dia => DIAS_CURTOS[dia]);
+    if (nomes.length === 1) return nomes[0];
+    return `${nomes.slice(0, -1).join(", ")} e ${nomes[nomes.length - 1]}`;
+}
+
+// Cria os horários do dia, de 30 em 30 minutos
+function gerarHorarios(data) {
+    const { abre, fecha } = data.getDay() === 6 ? HORARIOS.sabado : HORARIOS.semana;
+    const emMinutos = hora => {
+        const [h, m] = hora.split(":").map(Number);
+        return h * 60 + m;
+    };
+
+    const lista = [];
+
+    // O último horário começa um intervalo antes de fechar
+    for (let min = emMinutos(abre); min + INTERVALO <= emMinutos(fecha); min += INTERVALO) {
+        const h = String(Math.floor(min / 60)).padStart(2, "0");
+        const m = String(min % 60).padStart(2, "0");
+        lista.push(`${h}:${m}`);
+    }
+
+    return lista;
+}
+
+// Tira os horários que já passaram (vale para o dia de hoje)
+function horariosLivres(data) {
+    const agora = new Date();
+
+    return gerarHorarios(data).filter(hora => {
+        const [h, m] = hora.split(":").map(Number);
+        return new Date(data.getFullYear(), data.getMonth(), data.getDate(), h, m) > agora;
+    });
+}
+
+function avisoHorarios(texto) {
+    const p = document.createElement("p");
+    p.className = "horarios-aviso";
+    p.textContent = texto;
+    listaHorarios.replaceChildren(p);
+}
+
+// Desenha os botões de horário
+function mostrarHorarios() {
+    if (!listaHorarios) return;
+
+    if (!barbeiroAtual || !campoData.value) {
+        return avisoHorarios("Escolha o barbeiro e a data para ver os horários.");
+    }
+
+    const horarios = horariosLivres(lerData());
+
+    if (horarios.length === 0) {
+        return avisoHorarios("Não há mais horários nesse dia. Escolha outra data.");
+    }
+
+    listaHorarios.replaceChildren(...horarios.map(hora => {
+        const rotulo = document.createElement("label");
+        rotulo.className = "horario";
+
+        const opcao = document.createElement("input");
+        opcao.type = "radio";
+        opcao.name = "horario";
+        opcao.value = hora;
+
+        const texto = document.createElement("span");
+        texto.textContent = hora;
+
+        rotulo.append(opcao, texto);
+        return rotulo;
+    }));
+}
+
+if (formAgendamento && mensagem && campoData && campoBarbeiro && listaHorarios) {
+
+    // Preenche a lista de barbeiros
+    Object.entries(BARBEIROS).forEach(([id, barbeiro]) => {
+        const opcao = document.createElement("option");
+        opcao.value = id;
+        opcao.textContent = barbeiro.nome;
+        campoBarbeiro.appendChild(opcao);
+    });
+
+    // Ao trocar de barbeiro, o calendário e os horários recomeçam
+    campoBarbeiro.addEventListener("change", () => {
+        barbeiroAtual = campoBarbeiro.value || null;
+
+        campoData.disabled = !barbeiroAtual;
+        campoData.placeholder = barbeiroAtual ? "DD/MM/AAAA" : "Escolha o barbeiro primeiro";
+        diasBarbeiro.textContent = barbeiroAtual
+            ? `Atende: ${listarDias(BARBEIROS[barbeiroAtual].dias)}.`
+            : "";
+
+        if (calendario) {
+            calendario.clear();
+            calendario.redraw(); // refaz os dias liberados
+        }
+
+        mostrarHorarios();
+    });
 
     // Limpa o aviso quando a pessoa corrige algo
     formAgendamento.addEventListener("input", () => avisar(""));
@@ -196,33 +333,37 @@ if (formAgendamento && mensagem && campoData) {
 
         const nome = document.getElementById("nomeCliente");
         const servico = document.getElementById("servicoEscolhido");
-        const horario = document.getElementById("horarioAgendamento");
 
         if (!nome.value.trim()) return avisar("Digite seu nome.", nome);
         if (!servico.value) return avisar("Escolha um serviço.", servico);
+        if (!barbeiroAtual) return avisar("Escolha o barbeiro.", campoBarbeiro);
         if (!campoData.value) return avisar("Escolha a data.", campoData);
-        if (!horario.value) return avisar("Escolha o horário.", horario);
 
-        const [dia, mes, ano] = campoData.value.split("/").map(Number);
-        const [hora, minuto] = horario.value.split(":").map(Number);
-        const quando = new Date(ano, mes - 1, dia, hora, minuto);
+        const escolhido = formAgendamento.querySelector('input[name="horario"]:checked');
 
-        if (quando.getDay() === 0) return avisar("Não abrimos aos domingos.", campoData);
-
-        const { abre, fecha } = quando.getDay() === 6 ? HORARIOS.sabado : HORARIOS.semana;
-
-        if (horario.value < abre || horario.value > fecha) {
-            return avisar(`Nesse dia, escolha um horário entre ${abre} e ${fecha}.`, horario);
+        if (!escolhido) {
+            return avisar("Escolha um horário.", listaHorarios.querySelector("input") || campoData);
         }
 
-        if (quando <= new Date()) return avisar("Esse horário já passou.", horario);
+        const barbeiro = BARBEIROS[barbeiroAtual];
+        const data = lerData();
+        const horario = escolhido.value;
+
+        if (!barbeiro.dias.includes(data.getDay())) {
+            return avisar(`${barbeiro.nome} não atende nesse dia.`, campoData);
+        }
+
+        if (!horariosLivres(data).includes(horario)) {
+            return avisar("Esse horário não está mais disponível. Escolha outro.", escolhido);
+        }
 
         const texto = [
             "Olá! Quero solicitar um agendamento.",
             `Nome: ${nome.value.trim()}`,
             `Serviço: ${servico.value}`,
+            `Barbeiro: ${barbeiro.nome}`,
             `Data: ${campoData.value}`,
-            `Horário: ${horario.value}`
+            `Horário: ${horario}`
         ].join("\n");
 
         window.open(

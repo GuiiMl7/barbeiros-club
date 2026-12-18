@@ -42,7 +42,6 @@
                 <a href="#assinaturas">Assinaturas</a>
                 <a href="#sobre">Sobre Nós</a>
                 <a href="#avaliacoes">Avaliações</a>
-                <a href="#localizacao">Localização</a>
                 <a href="#contato">Contato</a>
             </nav>
         </div>
@@ -147,27 +146,36 @@
             </select>
         </div>
 
-<div class="campo-agendamento">
-    <label for="dataAgendamento">Escolha a data</label>
+        <div class="campo-agendamento">
+            <label for="barbeiroEscolhido">Escolha o barbeiro</label>
 
-    <input
-        type="text"
-        id="dataAgendamento"
-        placeholder="DD/MM/AAAA"
-        required
-        readonly
-    >
-</div>
+            <select id="barbeiroEscolhido" required>
+                <option value="">Selecione um barbeiro</option>
+            </select>
+
+            <small class="dica-horario" id="diasBarbeiro"></small>
+        </div>
 
         <div class="campo-agendamento">
-            <label for="horarioAgendamento">Escolha o horário</label>
+            <label for="dataAgendamento">Escolha a data</label>
+
             <input
-                type="time"
-                id="horarioAgendamento"
+                type="text"
+                id="dataAgendamento"
+                placeholder="Escolha o barbeiro primeiro"
                 required
+                readonly
+                disabled
             >
-            <small class="dica-horario">Seg a sex: 07:30 às 19:00 · Sáb: 08:30 às 17:30</small>
         </div>
+
+        <fieldset class="campo-horarios">
+            <legend>Escolha o horário</legend>
+
+            <div class="horarios" id="listaHorarios">
+                <p class="horarios-aviso">Escolha o barbeiro e a data para ver os horários.</p>
+            </div>
+        </fieldset>
 
         <button type="submit" class="botao-confirmar">
             Solicitar Agendamento
@@ -392,48 +400,49 @@
 </section>
 
 
-<!-- Seção Localização -->
-<section id="localizacao">
-    <h2>Onde nos encontrar</h2>
-
-    <p>
-        Venha conhecer a Barbeiros Club!
-        Estamos esperando por você.
-    </p>
-
-    <p>
-        <i class="fa-solid fa-location-dot"></i>
-        Garanhuns - PE
-    </p>
-
-</section>
-
-
-<!-- Seção Contato -->
-<section id="contato">
-    <h2>Entre em contato</h2>
-
-    <p>Estamos prontos para atender você!</p>
-
-    <div class="contato-info">
-        <p>
-            <i class="fa-brands fa-whatsapp"></i>
-            <span id="numeroWhatsapp"></span>
-        </p>
-
-        <p>
-            <i class="fa-solid fa-clock"></i>
-            Atendimento com horário agendado
-        </p>
-    </div>
-</section>
-
     </main>
 
     <!-- Rodapé -->
-    <footer>
-        <p>© 2026 Barbeiros Club. Todos os direitos reservados.</p>
-        <p class="aviso-ficticio">Projeto fictício criado para portfólio. Avaliações ilustrativas.</p>
+    <footer id="contato">
+
+        <div class="rodape-conteudo">
+
+            <div class="rodape-marca">
+                <p class="rodape-nome">
+                    <i class="fa-solid fa-crown"></i>
+                    Barbeiros Club
+                </p>
+                <p>Estilo, qualidade e personalidade em um só lugar.</p>
+            </div>
+
+            <div class="rodape-coluna">
+                <h3>Contato</h3>
+                <p>
+                    <i class="fa-brands fa-whatsapp"></i>
+                    <a href="#contato" data-whatsapp="Olá! Gostaria de mais informações.">
+                        <span id="numeroWhatsapp"></span>
+                    </a>
+                </p>
+                <p>
+                    <i class="fa-solid fa-location-dot"></i>
+                    Garanhuns - PE
+                </p>
+            </div>
+
+            <div class="rodape-coluna">
+                <h3>Horários</h3>
+                <p>Segunda a sexta: 07:30 às 19:00</p>
+                <p>Sábado: 08:30 às 17:30</p>
+                <p>Domingo: fechado</p>
+            </div>
+
+        </div>
+
+        <div class="rodape-base">
+            <p>© 2026 Barbeiros Club. Todos os direitos reservados.</p>
+            <p>Projeto fictício criado para portfólio. Avaliações ilustrativas.</p>
+        </div>
+
     </footer>
 
     <script src="script.js"></script>
