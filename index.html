@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -37,7 +36,7 @@
             <nav class="menu-opcoes" id="menuOpcoes">
                 <a href="#inicio">Início</a>
                 <a href="#servicos">Serviços</a>
-                <a href="#agendamento">Agendar Horário</a>
+                <a href="#agendamento">Agendar</a>
                 <a href="#galeria">Nossa Arte</a>
                 <a href="#assinaturas">Assinaturas</a>
                 <a href="#sobre">Sobre Nós</a>
@@ -55,10 +54,8 @@
             <p>Estilo, qualidade e personalidade em um só lugar.</p>
 
             <a
-                href="#contato" data-whatsapp=""
+                href="#agendamento"
                 class="botao-agendar"
-                target="_blank"
-                rel="noopener noreferrer"
             >
                 Agendar horário
             </a>
@@ -111,78 +108,89 @@
 <!-- Agendamento -->
 <section id="agendamento">
 
-    <h2>Agende seu Horário</h2>
+    <h2>Agende seu horário</h2>
 
     <p class="agendamento-descricao">
-        Escolha seu serviço e solicite seu horário.
+        Siga os passos e solicite seu horário.
     </p>
 
     <form id="formAgendamento" novalidate>
+        <div class="agendamento-layout">
 
-        <div class="campo-agendamento">
-            <label for="nomeCliente">Seu nome</label>
-            <input
-                type="text"
-                id="nomeCliente"
-                placeholder="Digite seu nome"
-                required
-            >
-        </div>
+            <div class="passos">
 
-        <div class="campo-agendamento">
-            <label for="servicoEscolhido">Escolha o serviço</label>
+                <!-- Os cartões dos passos 1 e 2 são criados pelo script.js -->
+                <fieldset class="passo" id="passoServico">
+                    <legend><span class="passo-numero">1</span> Escolha o serviço</legend>
+                    <div class="opcoes" id="listaServicos"></div>
+                </fieldset>
 
-            <select id="servicoEscolhido" required>
-                <option value="">Selecione um serviço</option>
-                <option value="Corte de cabelo - R$ 45,00">
-                    Corte de cabelo - R$ 45,00
-                </option>
-                <option value="Barba - R$ 25,00">
-                    Barba - R$ 25,00
-                </option>
-                <option value="Corte + Barba - R$ 70,00">
-                    Corte + Barba - R$ 70,00
-                </option>
-            </select>
-        </div>
+                <fieldset class="passo" id="passoBarbeiro">
+                    <legend><span class="passo-numero">2</span> Escolha o barbeiro</legend>
+                    <div class="opcoes" id="listaBarbeiros"></div>
+                </fieldset>
 
-        <div class="campo-agendamento">
-            <label for="barbeiroEscolhido">Escolha o barbeiro</label>
+                <div class="passo" id="passoData">
+                    <div class="campo-agendamento">
+                        <label for="dataAgendamento"><span class="passo-numero">3</span> Escolha a data</label>
+                        <input
+                            type="text"
+                            id="dataAgendamento"
+                            placeholder="Escolha o barbeiro primeiro"
+                            required
+                            readonly
+                            disabled
+                        >
+                    </div>
+                </div>
 
-            <select id="barbeiroEscolhido" required>
-                <option value="">Selecione um barbeiro</option>
-            </select>
+                <fieldset class="passo" id="passoHorario">
+                    <legend><span class="passo-numero">4</span> Escolha o horário</legend>
 
-            <small class="dica-horario" id="diasBarbeiro"></small>
-        </div>
+                    <div class="horarios" id="listaHorarios">
+                        <p class="horarios-aviso">Escolha o barbeiro e a data para ver os horários.</p>
+                    </div>
+                </fieldset>
 
-        <div class="campo-agendamento">
-            <label for="dataAgendamento">Escolha a data</label>
+                <div class="passo" id="passoNome">
+                    <div class="campo-agendamento">
+                        <label for="nomeCliente"><span class="passo-numero">5</span> Seu nome</label>
+                        <input
+                            type="text"
+                            id="nomeCliente"
+                            placeholder="Digite seu nome"
+                            required
+                        >
+                    </div>
+                </div>
 
-            <input
-                type="text"
-                id="dataAgendamento"
-                placeholder="Escolha o barbeiro primeiro"
-                required
-                readonly
-                disabled
-            >
-        </div>
-
-        <fieldset class="campo-horarios">
-            <legend>Escolha o horário</legend>
-
-            <div class="horarios" id="listaHorarios">
-                <p class="horarios-aviso">Escolha o barbeiro e a data para ver os horários.</p>
             </div>
-        </fieldset>
 
-        <button type="submit" class="botao-confirmar">
-            Solicitar Agendamento
-        </button>
+            <aside class="resumo" aria-label="Resumo do agendamento">
+                <h3>Seu agendamento</h3>
 
-        <p class="mensagem-agendamento" id="mensagemAgendamento" role="status"></p>
+                <dl>
+                    <div><dt>Serviço</dt><dd id="resumoServico">—</dd></div>
+                    <div><dt>Barbeiro</dt><dd id="resumoBarbeiro">—</dd></div>
+                    <div><dt>Data</dt><dd id="resumoData">—</dd></div>
+                    <div><dt>Horário</dt><dd id="resumoHorario">—</dd></div>
+                </dl>
 
+                <p class="resumo-valor">
+                    <span>Valor</span>
+                    <strong id="resumoValor">—</strong>
+                </p>
+
+                <button type="submit" class="botao-confirmar">
+                    Solicitar agendamento
+                </button>
+
+                <p class="mensagem-agendamento" id="mensagemAgendamento" role="status"></p>
+
+                <p class="resumo-aviso">O horário só vale após a confirmação no WhatsApp.</p>
+            </aside>
+
+        </div>
     </form>
 
 </section>
@@ -224,7 +232,7 @@
         </div>
 
         <div class="galeria-item">
-            <img loading="lazy" src="imagens/SocialBarba.jpg" alt="Social e Barba">
+            <img loading="lazy" src="imagens/SocialBarba.jpg" alt="Homem com corte social e barba">
             <h3>Social e Barba</h3>
         </div>
 
@@ -352,7 +360,7 @@
             </p>
 
             <h3>Cliente 01</h3>
-            <span>Cliente Barbeiros Club</span>
+            <span>Depoimento ilustrativo</span>
         </div>
 
         <div class="avaliacao-card">
@@ -367,7 +375,7 @@
             </p>
 
             <h3>Cliente 02</h3>
-            <span>Cliente Barbeiros Club</span>
+            <span>Depoimento ilustrativo</span>
         </div>
 
         <div class="avaliacao-card">
@@ -382,7 +390,7 @@
             </p>
 
             <h3>Cliente 03</h3>
-            <span>Cliente Barbeiros Club</span>
+            <span>Depoimento ilustrativo</span>
         </div>
 
     </div>

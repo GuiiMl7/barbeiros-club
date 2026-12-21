@@ -1,5 +1,3 @@
-
-
 /* ==============================
    NÚMERO DO WHATSAPP (fictício)
    Para trocar, mude só a linha abaixo: 55 + DDD + número
@@ -91,11 +89,12 @@ if (lightbox && imagemAmpliada && fecharLightbox) {
 
     itensGaleria.forEach(item => {
         const imagem = item.querySelector("img");
+        const titulo = item.querySelector("h3").textContent.trim();
 
         // Faz o cartão se comportar como botão
         item.tabIndex = 0;
         item.setAttribute("role", "button");
-        item.setAttribute("aria-label", `Ampliar foto: ${imagem.alt}`);
+        item.setAttribute("aria-label", `Ampliar foto: ${titulo}`); // começa com o texto visível
 
         const abrir = () => {
             imagemAmpliada.src = imagem.src;
@@ -127,7 +126,7 @@ if (lightbox && imagemAmpliada && fecharLightbox) {
 
 
 /* ==============================
-   BARBEIROS E HORÁRIOS (fictícios)
+   SERVIÇOS, BARBEIROS E HORÁRIOS (fictícios)
    Para mudar nomes, dias ou horários, edite só este bloco
    Dias: 0 = domingo, 1 = segunda ... 6 = sábado
 ============================== */
@@ -143,9 +142,16 @@ const HORARIOS = {
     sabado: { abre: "08:30", fecha: "17:30" }
 };
 
+const SERVICOS = {
+    corte: { nome: "Corte de cabelo", preco: "R$ 45,00", icone: "fa-scissors" },
+    barba: { nome: "Barba", preco: "R$ 25,00", icone: "fa-user" },
+    combo: { nome: "Corte + Barba", preco: "R$ 70,00", icone: "fa-crown" }
+};
+
 const INTERVALO = 30; // minutos entre um horário e outro
 
 let barbeiroAtual = null; // guarda o barbeiro escolhido no formulário
+let servicoAtual = null; // guarda o serviço escolhido
 
 // Diz se a data pode ser escolhida no calendário
 function atendeNoDia(data) {
@@ -169,7 +175,10 @@ if (campoData && typeof flatpickr !== "undefined") {
         disable: [data => !atendeNoDia(data)], // só os dias do barbeiro
         disableMobile: true,
         allowInput: false,
-        onChange: () => mostrarHorarios()
+        onChange: () => {
+            mostrarHorarios();
+            atualizarResumo();
+        }
     });
 }
 
@@ -203,9 +212,10 @@ document.addEventListener("keydown", evento => {
 
 const formAgendamento = document.getElementById("formAgendamento");
 const mensagem = document.getElementById("mensagemAgendamento");
-const campoBarbeiro = document.getElementById("barbeiroEscolhido");
-const diasBarbeiro = document.getElementById("diasBarbeiro");
+const listaServicos = document.getElementById("listaServicos");
+const listaBarbeiros = document.getElementById("listaBarbeiros");
 const listaHorarios = document.getElementById("listaHorarios");
+const nomeCliente = document.getElementById("nomeCliente");
 
 const DIAS_CURTOS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
@@ -297,46 +307,115 @@ function mostrarHorarios() {
     }));
 }
 
-if (formAgendamento && mensagem && campoData && campoBarbeiro && listaHorarios) {
+// Cria um grupo de cartões de escolha (botões de rádio)
+function criarOpcoes(lista, grupo, itens) {
+    lista.replaceChildren(...Object.entries(itens).map(([id, item]) => {
+        const rotulo = document.createElement("label");
+        rotulo.className = "opcao";
 
-    // Preenche a lista de barbeiros
-    Object.entries(BARBEIROS).forEach(([id, barbeiro]) => {
-        const opcao = document.createElement("option");
+        const opcao = document.createElement("input");
+        opcao.type = "radio";
+        opcao.name = grupo;
         opcao.value = id;
-        opcao.textContent = barbeiro.nome;
-        campoBarbeiro.appendChild(opcao);
+
+        const corpo = document.createElement("span");
+        corpo.className = "opcao-corpo";
+
+        const icone = document.createElement("i");
+        icone.className = `fa-solid ${item.icone}`;
+        icone.setAttribute("aria-hidden", "true");
+
+        const titulo = document.createElement("strong");
+        titulo.textContent = item.nome;
+
+        const detalhe = document.createElement("small");
+        detalhe.textContent = item.detalhe;
+
+        corpo.append(icone, titulo, detalhe);
+        rotulo.append(opcao, corpo);
+        return rotulo;
+    }));
+}
+
+// Atualiza o resumo e marca os passos já feitos
+function atualizarResumo() {
+    const servico = servicoAtual ? SERVICOS[servicoAtual] : null;
+    const barbeiro = barbeiroAtual ? BARBEIROS[barbeiroAtual] : null;
+    const horario = formAgendamento.querySelector('input[name="horario"]:checked');
+
+    const mostrar = (id, valor) => {
+        const campo = document.getElementById(id);
+        campo.textContent = valor || "—";
+        campo.classList.toggle("vazio", !valor);
+    };
+
+    mostrar("resumoServico", servico && servico.nome);
+    mostrar("resumoBarbeiro", barbeiro && barbeiro.nome);
+    mostrar("resumoData", campoData.value);
+    mostrar("resumoHorario", horario && horario.value);
+    mostrar("resumoValor", servico && servico.preco);
+
+    const passos = {
+        passoServico: servico,
+        passoBarbeiro: barbeiro,
+        passoData: campoData.value,
+        passoHorario: horario,
+        passoNome: nomeCliente.value.trim()
+    };
+
+    Object.entries(passos).forEach(([id, feito]) => {
+        document.getElementById(id).classList.toggle("completo", Boolean(feito));
     });
+}
 
-    // Ao trocar de barbeiro, o calendário e os horários recomeçam
-    campoBarbeiro.addEventListener("change", () => {
-        barbeiroAtual = campoBarbeiro.value || null;
+// Ao trocar de barbeiro, o calendário e os horários recomeçam
+function trocarBarbeiro(id) {
+    barbeiroAtual = id;
 
-        campoData.disabled = !barbeiroAtual;
-        campoData.placeholder = barbeiroAtual ? "DD/MM/AAAA" : "Escolha o barbeiro primeiro";
-        diasBarbeiro.textContent = barbeiroAtual
-            ? `Atende: ${listarDias(BARBEIROS[barbeiroAtual].dias)}.`
-            : "";
+    campoData.disabled = false;
+    campoData.placeholder = "DD/MM/AAAA";
 
-        if (calendario) {
-            calendario.clear();
-            calendario.redraw(); // refaz os dias liberados
-        }
+    if (calendario) {
+        calendario.clear();
+        calendario.redraw(); // refaz os dias liberados
+    }
 
-        mostrarHorarios();
+    mostrarHorarios();
+}
+
+if (formAgendamento && mensagem && campoData && nomeCliente && listaServicos && listaBarbeiros && listaHorarios) {
+
+    criarOpcoes(listaServicos, "servico", Object.fromEntries(
+        Object.entries(SERVICOS).map(([id, s]) => [id, { nome: s.nome, detalhe: s.preco, icone: s.icone }])
+    ));
+
+    criarOpcoes(listaBarbeiros, "barbeiro", Object.fromEntries(
+        Object.entries(BARBEIROS).map(([id, b]) => [id, { nome: b.nome, detalhe: listarDias(b.dias), icone: "fa-user-tie" }])
+    ));
+
+    atualizarResumo();
+
+    // Escolhas feitas nos cartões
+    formAgendamento.addEventListener("change", evento => {
+        const campo = evento.target;
+
+        if (campo.name === "servico") servicoAtual = campo.value;
+        if (campo.name === "barbeiro") trocarBarbeiro(campo.value);
+
+        atualizarResumo();
     });
 
     // Limpa o aviso quando a pessoa corrige algo
-    formAgendamento.addEventListener("input", () => avisar(""));
+    formAgendamento.addEventListener("input", () => {
+        avisar("");
+        atualizarResumo();
+    });
 
     formAgendamento.addEventListener("submit", evento => {
         evento.preventDefault(); // não recarrega a página
 
-        const nome = document.getElementById("nomeCliente");
-        const servico = document.getElementById("servicoEscolhido");
-
-        if (!nome.value.trim()) return avisar("Digite seu nome.", nome);
-        if (!servico.value) return avisar("Escolha um serviço.", servico);
-        if (!barbeiroAtual) return avisar("Escolha o barbeiro.", campoBarbeiro);
+        if (!servicoAtual) return avisar("Escolha um serviço.", listaServicos.querySelector("input"));
+        if (!barbeiroAtual) return avisar("Escolha o barbeiro.", listaBarbeiros.querySelector("input"));
         if (!campoData.value) return avisar("Escolha a data.", campoData);
 
         const escolhido = formAgendamento.querySelector('input[name="horario"]:checked');
@@ -345,6 +424,9 @@ if (formAgendamento && mensagem && campoData && campoBarbeiro && listaHorarios) 
             return avisar("Escolha um horário.", listaHorarios.querySelector("input") || campoData);
         }
 
+        if (!nomeCliente.value.trim()) return avisar("Digite seu nome.", nomeCliente);
+
+        const servico = SERVICOS[servicoAtual];
         const barbeiro = BARBEIROS[barbeiroAtual];
         const data = lerData();
         const horario = escolhido.value;
@@ -359,8 +441,8 @@ if (formAgendamento && mensagem && campoData && campoBarbeiro && listaHorarios) 
 
         const texto = [
             "Olá! Quero solicitar um agendamento.",
-            `Nome: ${nome.value.trim()}`,
-            `Serviço: ${servico.value}`,
+            `Nome: ${nomeCliente.value.trim()}`,
+            `Serviço: ${servico.nome} - ${servico.preco}`,
             `Barbeiro: ${barbeiro.nome}`,
             `Data: ${campoData.value}`,
             `Horário: ${horario}`
