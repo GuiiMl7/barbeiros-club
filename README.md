@@ -14,7 +14,7 @@ Site conceitual de uma barbearia **fictícia**, criado para praticar desenvolvim
 
 - Menu de navegação suspenso
 - Serviços com preços e clube de assinaturas
-- Escolha de barbeiro, dias e horários fixos de 30 em 30 minutos, com solicitação enviada pelo WhatsApp
+- Agendamento em passos (serviço, barbeiro, data e horário de 30 em 30 minutos), com resumo e solicitação enviada pelo WhatsApp
 - Calendário em português, sem datas passadas nem domingos
 - Galeria com imagem ampliada
 - Layout responsivo e navegação por teclado
