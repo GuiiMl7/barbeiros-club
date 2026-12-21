@@ -2,7 +2,7 @@
 
 Site conceitual de uma barbearia **fictícia**, criado para praticar desenvolvimento front-end. Avaliações, planos, preços e horários são ilustrativos.
 
-**Site publicado:** _(colocar o link aqui)_
+**Site publicado:** (https://guiiml7.github.io/barbeiros-club/)
 
 ## Capturas
 
@@ -44,8 +44,8 @@ Baixe o projeto e abra o `index.html` no navegador. É preciso internet para car
 
 ## Créditos das imagens
 
-_(informar a origem e a licença de cada foto)_
+As fotos foram obtidas em buscas no Google e no Pinterest. Os autores originais não foram identificados. As imagens são usadas apenas neste projeto de estudo, sem fins comerciais. Se você é autor de alguma foto e quer que ela seja removida, abra uma issue neste repositório.
 
 ## Meu papel e aprendizados
 
-_(escrever com suas palavras)_
+Criei a estrutura, o visual e as funções do site com HTML, CSS e JavaScript. Usei o Claude como assistente para revisar o código, corrigir problemas e explicar conceitos. Aprendi sobre acessibilidade, responsividade.
