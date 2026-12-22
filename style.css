@@ -1572,3 +1572,67 @@ button:focus-visible,
         position: static;
     }
 }
+
+/* ==============================
+   WHATSAPP DEMONSTRATIVO
+============================== */
+
+/* Botões que antes eram links */
+button.botao-assinatura, button.botao-avaliar { border: none; font-family: inherit; font-size: 1rem; cursor: pointer; }
+.link-whatsapp { background: none; border: none; padding: 0; color: #ccc; font: inherit; cursor: pointer; }
+.link-whatsapp:hover { color: #d39833; }
+
+.demo-whatsapp {
+    width: min(92vw, 440px);
+    max-height: 90vh;
+    margin: auto; /* o reset geral zera a margem que centraliza */
+    padding: 0;
+    overflow-y: auto;
+    background: #1b1b1b;
+    color: #fff;
+    border: 1px solid #c49b53;
+    border-radius: 16px;
+}
+
+.demo-whatsapp::backdrop { background: rgba(0, 0, 0, 0.8); }
+
+body:has(.demo-whatsapp[open]) { overflow: hidden; }
+
+.demo-caixa { position: relative; padding: 28px 22px 20px; text-align: center; }
+.demo-caixa h2 { margin-bottom: 8px; padding: 0 30px; color: #d39833; font-size: 22px; }
+.demo-caixa p { color: #ccc; line-height: 1.5; }
+.demo-caixa label { display: block; margin: 18px 0 8px; text-align: left; color: #c49b53; font-weight: bold; }
+
+.demo-caixa textarea {
+    width: 100%;
+    padding: 12px;
+    background: #111;
+    color: #fff;
+    border: 1px solid #383838;
+    border-radius: 9px;
+    font: inherit;
+    font-size: 16px; /* evita zoom no iPhone */
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.demo-copiar {
+    width: 100%;
+    margin: 14px 0 10px;
+    padding: 14px;
+    background: #d39833;
+    color: #111;
+    border: none;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.demo-copiar:hover { background: #f0b94f; }
+.demo-status { min-height: 1.5em; font-size: 14px; }
+
+.demo-fechar { position: absolute; top: 8px; right: 10px; width: 40px; height: 40px; background: none; border: none; color: #fff; font-size: 30px; cursor: pointer; }
+.demo-fechar:hover { color: #c49b53; }
+
+.demo-caixa textarea:focus-visible { outline: 3px solid #f0b94f; outline-offset: 2px; }

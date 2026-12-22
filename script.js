@@ -1,26 +1,65 @@
 /* ==============================
-   NÚMERO DO WHATSAPP (fictício)
-   Para trocar, mude só a linha abaixo: 55 + DDD + número
+   WHATSAPP DEMONSTRATIVO
+   Nada é enviado: a mensagem aparece numa janela para copiar
 ============================== */
 
-const WHATSAPP = "5500000000000";
+const demoWhatsapp = document.getElementById("demoWhatsapp");
+const demoTexto = document.getElementById("demoTexto");
+const demoCopiar = document.getElementById("demoCopiar");
+const demoFechar = document.getElementById("demoFechar");
+const demoStatus = document.getElementById("demoStatus");
 
-// Os links com data-whatsapp ganham o endereço pronto
-document.querySelectorAll("[data-whatsapp]").forEach(link => {
-    const texto = link.dataset.whatsapp;
-    const mensagem = texto ? `?text=${encodeURIComponent(texto)}` : "";
+let botaoQueAbriu = null; // para devolver o foco ao fechar
 
-    link.href = `https://wa.me/${WHATSAPP}${mensagem}`;
-});
+function abrirDemo(texto, origem) {
+    botaoQueAbriu = origem;
+    demoTexto.value = texto;
+    demoStatus.textContent = "";
+    demoWhatsapp.showModal(); // prende o foco e já fecha com Esc
+    demoCopiar.focus();
+}
 
-// Mostra o número formatado na seção de contato
-const numeroNaTela = document.getElementById("numeroWhatsapp");
+async function copiarMensagem() {
+    try {
+        await navigator.clipboard.writeText(demoTexto.value);
+        demoStatus.textContent = "Mensagem copiada.";
+    } catch {
+        // Plano B: deixa o texto selecionado para copiar à mão
+        demoTexto.focus();
+        demoTexto.select();
+        demoStatus.textContent = "Não foi possível copiar. O texto está selecionado: use Ctrl+C ou toque em Copiar.";
+    }
+}
 
-if (numeroNaTela) {
-    const ddd = WHATSAPP.slice(2, 4);
-    const numero = WHATSAPP.slice(4);
+if (demoWhatsapp) {
+    demoCopiar.addEventListener("click", copiarMensagem);
+    demoFechar.addEventListener("click", () => demoWhatsapp.close());
 
-    numeroNaTela.textContent = `(${ddd}) ${numero.slice(0, 5)}-${numero.slice(5)}`;
+    // Fora da janela: só fecha se o toque ou clique começou e terminou no fundo
+    let comecouFora = false;
+    let terminouFora = false;
+
+    demoWhatsapp.addEventListener("pointerdown", evento => {
+        comecouFora = evento.target === demoWhatsapp;
+        terminouFora = false;
+    });
+
+    demoWhatsapp.addEventListener("pointerup", evento => {
+        terminouFora = evento.target === demoWhatsapp;
+    });
+
+    // Fecha só no "click", para o toque não atingir o botão que está atrás
+    demoWhatsapp.addEventListener("click", () => {
+        if (comecouFora && terminouFora) demoWhatsapp.close();
+        comecouFora = terminouFora = false;
+    });
+
+    demoWhatsapp.addEventListener("close", () => botaoQueAbriu?.focus());
+
+    // Planos, avaliação e rodapé: cada botão tem a sua mensagem
+    document.querySelectorAll("[data-whatsapp]").forEach(botao => {
+        botao.addEventListener("click", () => abrirDemo(botao.dataset.whatsapp, botao));
+    });
 }
 
 
@@ -448,12 +487,6 @@ if (formAgendamento && mensagem && campoData && nomeCliente && listaServicos && 
             `Horário: ${horario}`
         ].join("\n");
 
-        window.open(
-            `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(texto)}`,
-            "_blank",
-            "noopener"
-        );
-
-        avisar("Envie a mensagem no WhatsApp. O horário só vale após a confirmação.");
+        abrirDemo(texto, formAgendamento.querySelector(".botao-confirmar"));
     });
 }

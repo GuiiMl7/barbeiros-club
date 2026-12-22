@@ -187,7 +187,7 @@
 
                 <p class="mensagem-agendamento" id="mensagemAgendamento" role="status"></p>
 
-                <p class="resumo-aviso">O horário só vale após a confirmação no WhatsApp.</p>
+                <p class="resumo-aviso">Demonstração: nada é enviado e nenhum horário é reservado.</p>
             </aside>
 
         </div>
@@ -267,12 +267,9 @@
             <h4>R$ 81,00 <small>/ mês</small></h4>
             <p>2 cortes de cabelo por mês.</p>
             <span>10% de desconto</span>
-<a class="botao-assinatura"
-   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Só Cabelo de R$ 81,00."
-   target="_blank"
-   rel="noopener noreferrer">
+<button type="button" class="botao-assinatura" data-whatsapp="Olá! Tenho interesse no plano Só Cabelo de R$ 81,00.">
    Assinar plano
-</a>
+</button>
         </div>
 
         <!-- Plano Só Barba -->
@@ -282,12 +279,9 @@
             <h4>R$ 45,00 <small>/ mês</small></h4>
             <p>2 serviços de barba por mês.</p>
             <span>10% de desconto</span>
-<a class="botao-assinatura"
-   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Só Barba de R$ 45,00."
-   target="_blank"
-   rel="noopener noreferrer">
+<button type="button" class="botao-assinatura" data-whatsapp="Olá! Tenho interesse no plano Só Barba de R$ 45,00.">
    Assinar plano
-</a>
+</button>
         </div>
 
         <!-- Plano Completo -->
@@ -298,12 +292,9 @@
             <h4>R$ 126,00 <small>/ mês</small></h4>
             <p>2 sessões de corte + barba.</p>
             <span>10% de desconto</span>
-<a class="botao-assinatura"
-   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Completo de R$ 126,00."
-   target="_blank"
-   rel="noopener noreferrer">
+<button type="button" class="botao-assinatura" data-whatsapp="Olá! Tenho interesse no plano Completo de R$ 126,00.">
    Assinar plano
-</a>
+</button>
         </div>
 
         <!-- Plano Dupla -->
@@ -313,12 +304,9 @@
             <h4>R$ 153,00 <small>/ mês</small></h4>
             <p>4 cortes por mês para duas pessoas.</p>
             <span>15% de desconto</span>
-<a class="botao-assinatura"
-   href="#contato" data-whatsapp="Olá! Tenho interesse no plano Dupla de R$ 153,00."
-   target="_blank"
-   rel="noopener noreferrer">
+<button type="button" class="botao-assinatura" data-whatsapp="Olá! Tenho interesse no plano Dupla de R$ 153,00.">
    Assinar plano
-</a>
+</button>
         </div>
 
     </div>
@@ -397,13 +385,11 @@
 <div class="avaliar-container">
     <p>Já conhece nosso trabalho?</p>
 
-    <a href="#contato" data-whatsapp="Olá! Gostaria de deixar uma avaliação sobre meu atendimento."
-       target="_blank"
-       rel="noopener noreferrer"
+    <button type="button" data-whatsapp="Olá! Gostaria de deixar uma avaliação sobre meu atendimento."
        class="botao-avaliar">
         <i class="fa-solid fa-star"></i>
         Deixe sua avaliação
-    </a>
+    </button>
 </div>
 </section>
 
@@ -427,9 +413,9 @@
                 <h3>Contato</h3>
                 <p>
                     <i class="fa-brands fa-whatsapp"></i>
-                    <a href="#contato" data-whatsapp="Olá! Gostaria de mais informações.">
-                        <span id="numeroWhatsapp"></span>
-                    </a>
+                    <button type="button" class="link-whatsapp" data-whatsapp="Olá! Gostaria de mais informações.">
+                        WhatsApp (demonstração)
+                    </button>
                 </p>
                 <p>
                     <i class="fa-solid fa-location-dot"></i>
@@ -452,6 +438,22 @@
         </div>
 
     </footer>
+
+    <!-- Janela do WhatsApp demonstrativo -->
+    <dialog class="demo-whatsapp" id="demoWhatsapp" aria-labelledby="demoTitulo" aria-describedby="demoAviso">
+        <div class="demo-caixa">
+            <button type="button" class="demo-fechar" id="demoFechar" aria-label="Fechar janela">&times;</button>
+
+            <h2 id="demoTitulo">Mensagem pronta</h2>
+            <p id="demoAviso">Este site é uma demonstração. Nenhuma mensagem é enviada.</p>
+
+            <label for="demoTexto">Texto para o WhatsApp</label>
+            <textarea id="demoTexto" rows="8" readonly></textarea>
+
+            <button type="button" class="demo-copiar" id="demoCopiar">Copiar mensagem</button>
+            <p class="demo-status" id="demoStatus" role="status"></p>
+        </div>
+    </dialog>
 
     <script src="script.js"></script>
 

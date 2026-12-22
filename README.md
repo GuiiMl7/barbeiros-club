@@ -14,7 +14,7 @@ Site conceitual de uma barbearia **fictícia**, criado para praticar desenvolvim
 
 - Menu de navegação suspenso
 - Serviços com preços e clube de assinaturas
-- Escolha de barbeiro, dias e horários fixos de 30 em 30 minutos, com solicitação enviada pelo WhatsApp
+- Escolha de barbeiro, dias e horários fixos de 30 em 30 minutos, com mensagem de solicitação pronta para copiar (demonstração, sem envio)
 - Calendário em português, sem datas passadas nem domingos
 - Galeria com imagem ampliada
 - Layout responsivo e navegação por teclado
@@ -37,10 +37,10 @@ Baixe o projeto e abra o `index.html` no navegador. É preciso internet para car
 
 ## Limitações
 
-- Não há sistema de agenda: o formulário apenas envia uma solicitação, sem reservar o horário. Todos os horários aparecem como disponíveis, sem considerar pedidos de outras pessoas.
+- Não há sistema de agenda: o formulário apenas monta uma mensagem, sem enviar nem reservar o horário. Todos os horários aparecem como disponíveis, sem considerar pedidos de outras pessoas.
 - Os barbeiros, dias e horários são fictícios. Para mudar, edite o bloco `BARBEIROS` no início do `script.js`.
 - O projeto não tem servidor nem banco de dados.
-- O número de WhatsApp é fictício. Para trocar, edite a constante `WHATSAPP` no início do `script.js`.
+- O WhatsApp é demonstrativo: o site mostra a mensagem numa janela e não envia nada.
 
 ## Créditos das imagens
 
