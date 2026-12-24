@@ -207,6 +207,8 @@ function atendeNoDia(data) {
 const campoData = document.getElementById("dataAgendamento");
 let calendario = null;
 
+let rolouParaCalendario = false;
+
 if (campoData && typeof flatpickr !== "undefined") {
     calendario = flatpickr(campoData, {
         dateFormat: "d/m/Y",
@@ -215,6 +217,34 @@ if (campoData && typeof flatpickr !== "undefined") {
         disable: [data => !atendeNoDia(data)], // só os dias do barbeiro
         disableMobile: true,
         allowInput: false,
+        // Tela baixa: se o calendário não couber na vista, rola a página até ele
+        onOpen: (datas, texto, instancia) => {
+            // espera um quadro: o Flatpickr só posiciona depois do onOpen
+            requestAnimationFrame(() => {
+                // offsetTop ignora a animação de abertura, que desloca o calendário
+                const caixa = instancia.calendarContainer;
+                const topo = caixa.offsetTop - window.scrollY;
+                const altura = caixa.offsetHeight;
+
+                if (topo >= 0 && topo + altura <= window.innerHeight) return;
+
+                const margem = Math.max(0, (window.innerHeight - altura) / 2);
+                window.scrollBy({ top: topo - margem, behavior: "instant" });
+                rolouParaCalendario = true;
+            });
+        },
+        // Se a rolagem escondeu o campo, traz ele de volta ao fechar
+        onClose: () => {
+            if (!rolouParaCalendario) return;
+            rolouParaCalendario = false;
+
+            const campo = campoData.getBoundingClientRect();
+            const topo = document.querySelector("header").getBoundingClientRect().bottom;
+
+            if (campo.top < topo || campo.bottom > window.innerHeight) {
+                campoData.scrollIntoView({ block: "center", behavior: "instant" });
+            }
+        },
         onChange: () => {
             mostrarHorarios();
             atualizarResumo();
