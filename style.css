@@ -423,7 +423,7 @@ footer {
     overflow: hidden;
 
     min-height: 500px;
-    padding: 30px 18px;
+    padding: 30px 16px;
 
     display: flex;
     flex-direction: column;
@@ -496,7 +496,7 @@ footer {
 
 .plano-card h4 small {
     color: #ccc;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 .plano-card p {
@@ -510,7 +510,7 @@ footer {
     color: #e4b45f;
     border: 1px solid #d39833;
     border-radius: 20px;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: bold;
 }
 
@@ -528,7 +528,7 @@ footer {
 
 /* Responsividade */
 
-@media (max-width: 1000px) {
+@media (max-width: 1120px) {
     .assinaturas-container {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -547,6 +547,7 @@ footer {
 
 .botao-assinatura {
     display: inline-block;
+    min-height: 44px;
     margin-top: 22px;
     padding: 12px 28px;
 
@@ -582,7 +583,7 @@ footer {
     background: #d39833;
     color: #111;
 
-    font-size: 11px;
+    font-size: 13px;
     font-weight: bold;
     letter-spacing: 1px;
 
@@ -1657,3 +1658,8 @@ body:has(.demo-whatsapp[open]) { overflow: hidden; }
 .botao-agendar { padding-top: 13px; padding-bottom: 13px; }
 .horario span { display: flex; align-items: center; justify-content: center; min-height: 44px; }
 .link-whatsapp { min-height: 44px; margin: -8px 0; }
+/* Rodapé: ícone do WhatsApp ao lado do texto em colunas estreitas */
+@media (min-width: 769px) and (max-width: 1023px) {
+    .rodape-coluna p:has(> .link-whatsapp) { display: flex; align-items: center; column-gap: 0.25em; }
+    .link-whatsapp { text-align: left; }
+}
