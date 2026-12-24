@@ -1585,6 +1585,7 @@ button.botao-assinatura, button.botao-avaliar { border: none; font-family: inher
 .demo-whatsapp {
     width: min(92vw, 440px);
     max-height: 90vh;
+    max-height: 90dvh; /* altura realmente visível no celular */
     margin: auto; /* o reset geral zera a margem que centraliza */
     padding: 0;
     overflow-y: auto;
@@ -1636,3 +1637,23 @@ body:has(.demo-whatsapp[open]) { overflow: hidden; }
 .demo-fechar:hover { color: #c49b53; }
 
 .demo-caixa textarea:focus-visible { outline: 3px solid #f0b94f; outline-offset: 2px; }
+
+/* Telas baixas (celular deitado): janela mais compacta */
+@media (max-height: 500px) {
+    .demo-whatsapp { max-height: calc(100vh - 16px); max-height: calc(100dvh - 16px); }
+    .demo-caixa { padding: 12px 18px 8px; }
+    .demo-caixa h2 { margin-bottom: 4px; font-size: 20px; }
+    .demo-caixa label { margin: 8px 0 4px; }
+    .demo-caixa textarea { height: 84px; padding: 8px; }
+    .demo-copiar { margin: 8px 0 4px; padding: 11px; }
+    /* o X acompanha a rolagem */
+    .demo-fechar { position: sticky; top: 4px; float: right; margin: -8px -10px 0 0; }
+}
+
+/* ==============================
+   ÁREAS DE TOQUE (mínimo de 44px)
+============================== */
+.botao-menu { min-width: 44px; min-height: 44px; margin: -1px 0; }
+.botao-agendar { padding-top: 13px; padding-bottom: 13px; }
+.horario span { display: flex; align-items: center; justify-content: center; min-height: 44px; }
+.link-whatsapp { min-height: 44px; margin: -8px 0; }

@@ -16,7 +16,8 @@ function abrirDemo(texto, origem) {
     demoTexto.value = texto;
     demoStatus.textContent = "";
     demoWhatsapp.showModal(); // prende o foco e já fecha com Esc
-    demoCopiar.focus();
+    demoCopiar.focus({ preventScroll: true }); // foca sem rolar a janela
+    demoWhatsapp.scrollTop = 0; // abre sempre no topo
 }
 
 async function copiarMensagem() {
