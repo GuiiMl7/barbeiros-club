@@ -1,6 +1,8 @@
 # Barbeiros Club
 
-[Visitar o site](https://guiiml7.github.io/barbeiros-club/) · [Comparar as galerias](#duas-versões-da-galeria) · [Executar localmente](#como-executar-localmente)
+**[Galeria tradicional](https://guiiml7.github.io/barbeiros-club/)** · **[Galeria com carrossel](https://guiiml7.github.io/barbeiros-club/carrossel/)**
+
+[Comparar as galerias](#duas-versões-da-galeria) · [Executar localmente](#como-executar-localmente)
 
 Projeto front-end de uma barbearia fictícia. O visitante pode conhecer os serviços, comparar planos, explorar seis estilos de corte e montar um pedido de agendamento.
 
@@ -22,7 +24,7 @@ A seção **Nossa Arte** explora duas formas de escolher um corte. A grade permi
 | Como explorar | Percorra a página e escolha uma foto | Arraste, use as setas ou selecione uma foto lateral |
 | Como ampliar | Selecione a foto desejada | Selecione a foto central |
 | Como fechar | Botão de fechar, clique fora ou `Esc` | Os mesmos controles, com retorno à posição do carrossel |
-| Acesso | [Versão principal](https://guiiml7.github.io/barbeiros-club/) | Caminho previsto no GitHub Pages em `/barbeiros-club/carrossel/` |
+| Acesso | [Galeria tradicional](https://guiiml7.github.io/barbeiros-club/) | [Galeria com carrossel](https://guiiml7.github.io/barbeiros-club/carrossel/) |
 
 No carrossel, as prévias usam molduras **3:4**. O recorte preenche a moldura sem distorcer a foto. Ao ampliar, a imagem aparece inteira, na proporção original.
 
@@ -56,13 +58,13 @@ Os horários são calculados no navegador com base no relógio do dispositivo. C
    ```
 
 2. Abra `index.html` no navegador para ver a versão principal.
-3. Para testar a versão alternativa, abra `carrossel/index.html` na cópia que contém essa pasta.
+3. Para testar a versão alternativa, abra `carrossel/index.html`.
 
 Não há etapa de compilação. Mantenha a conexão com a internet para carregar o calendário e os ícones via CDN.
 
 ## Organização das duas versões
 
-A estrutura proposta mantém a versão principal na raiz e reúne os arquivos da alternativa em `carrossel/`.
+A estrutura mantém a versão principal na raiz e reúne os arquivos da alternativa em `carrossel/`.
 
 | Caminho | Conteúdo |
 | --- | --- |
