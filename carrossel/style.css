@@ -1700,3 +1700,14 @@ body:has(.lightbox.ativo) { overflow: hidden; }
     color: #bbb;
     font-size: 13px;
 }
+
+/* ARRASTE COM O MOUSE no carrossel */
+.galeria-container { -webkit-user-select: none; user-select: none; }
+.galeria-container,
+.galeria-container .galeria-item { cursor: grab; }
+.galeria-container img { -webkit-user-drag: none; }
+.galeria-container.arrastando,
+.galeria-container.arrastando .galeria-item { cursor: grabbing; }
+/* sem encaixe durante o gesto e a centralização */
+.galeria-container.arrastando,
+.galeria-container.centralizando { scroll-snap-type: none; }

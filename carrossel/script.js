@@ -267,7 +267,8 @@ if (lightbox && imagemAmpliada && fecharLightbox) {
 
 /* ==============================
    CARROSSEL DA GALERIA
-   O navegador cuida do arraste (scroll-snap); aqui ficam setas e destaque
+   O navegador cuida do arraste com o dedo (scroll-snap);
+   aqui ficam setas, destaque e o arraste com o mouse
 ============================== */
 
 const trilho = document.querySelector(".galeria-container");
@@ -349,6 +350,91 @@ if (trilho && botaoAnterior && botaoProxima && contadorFotos) {
 
     marcarDestaque(0);
     irPara(0, false);
+}
+
+/* ---------- Arraste com o mouse (toque e caneta seguem nativos) ---------- */
+if (trilho && botaoAnterior && botaoProxima && contadorFotos) {
+    const LIMIAR = 6; // pixels: até aqui é clique, depois é arraste
+    let arraste = null;          // gesto em andamento
+    let suprimirClique = false;  // o clique que sobra de um arraste não vale
+    let esperaEncaixe;
+
+    // Religa o scroll-snap só depois que a rolagem parar, para não dar salto
+    const religarEncaixe = () => {
+        clearTimeout(esperaEncaixe);
+        esperaEncaixe = setTimeout(() => trilho.classList.remove("centralizando"), 150);
+    };
+
+    function finalizarArraste() {
+        if (!arraste) return;
+        const { id, movendo } = arraste;
+        arraste = null;
+        if (!movendo) return; // foi só um clique
+
+        if (trilho.hasPointerCapture(id)) trilho.releasePointerCapture(id);
+        trilho.classList.replace("arrastando", "centralizando");
+
+        const distancia = item => Math.abs(posicaoDe(item) - trilho.scrollLeft);
+        let maisPerto = 0;
+        itensGaleria.forEach((item, i) => {
+            if (distancia(item) < distancia(itensGaleria[maisPerto])) maisPerto = i;
+        });
+        marcarDestaque(maisPerto);
+        irPara(maisPerto);
+        religarEncaixe(); // vale também quando já está no lugar
+    }
+
+    trilho.addEventListener("pointerdown", evento => {
+        suprimirClique = false; // gesto novo, clique novo
+        if (evento.pointerType !== "mouse" || evento.button !== 0) return;
+        arraste = { id: evento.pointerId, x: evento.clientX, movendo: false };
+    });
+
+    window.addEventListener("pointermove", evento => {
+        if (!arraste || evento.pointerId !== arraste.id) return;
+        if (!(evento.buttons & 1)) return finalizarArraste(); // soltou sem avisar
+
+        if (!arraste.movendo) {
+            if (Math.abs(evento.clientX - arraste.x) <= LIMIAR) return;
+
+            // Lê a rolagem agora, pois podia estar centralizando.
+            // O x continua o do clique: arraste rápido não perde distância
+            arraste.movendo = true;
+            arraste.rolagem = trilho.scrollLeft;
+            suprimirClique = true;
+            trilho.setPointerCapture(arraste.id);
+            trilho.classList.remove("centralizando");
+            trilho.classList.add("arrastando");
+        }
+
+        trilho.scrollLeft = arraste.rolagem - (evento.clientX - arraste.x);
+    });
+
+    const encerrarPonteiro = evento => {
+        if (arraste && evento.pointerId === arraste.id) finalizarArraste();
+    };
+    window.addEventListener("pointerup", encerrarPonteiro);
+    window.addEventListener("pointercancel", encerrarPonteiro);
+    trilho.addEventListener("lostpointercapture", encerrarPonteiro);
+    window.addEventListener("blur", finalizarArraste);
+    window.addEventListener("resize", finalizarArraste);
+    trilho.addEventListener("contextmenu", finalizarArraste);
+    document.addEventListener("keydown", finalizarArraste, true);
+    botaoAnterior.addEventListener("pointerdown", finalizarArraste);
+    botaoProxima.addEventListener("pointerdown", finalizarArraste);
+
+    // Fase de captura: barra o clique antes de chegar na foto. detail 0 = teclado
+    trilho.addEventListener("click", evento => {
+        if (!suprimirClique || evento.detail === 0) return;
+        evento.preventDefault();
+        evento.stopPropagation();
+        suprimirClique = false;
+    }, true);
+
+    trilho.addEventListener("dragstart", evento => evento.preventDefault()); // sem imagem fantasma
+    trilho.addEventListener("scroll", () => {
+        if (trilho.classList.contains("centralizando")) religarEncaixe();
+    }, { passive: true });
 }
 
 
