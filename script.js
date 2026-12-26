@@ -204,54 +204,166 @@ function atendeNoDia(data) {
    CALENDÁRIO PERSONALIZADO
 ============================== */
 
-const campoData = document.getElementById("dataAgendamento");
-let calendario = null;
-
+let campoData = document.getElementById("dataAgendamento"); // "let": o reserva troca o campo
+let calendario = null;   // Flatpickr; fica null no calendário reserva
+let avisoData = null;    // orientação do calendário reserva
 let rolouParaCalendario = false;
 
-if (campoData && typeof flatpickr !== "undefined") {
-    calendario = flatpickr(campoData, {
-        dateFormat: "d/m/Y",
-        minDate: "today",
-        locale: "pt",
-        disable: [data => !atendeNoDia(data)], // só os dias do barbeiro
-        disableMobile: true,
-        allowInput: false,
-        // Tela baixa: se o calendário não couber na vista, rola a página até ele
-        onOpen: (datas, texto, instancia) => {
-            // espera um quadro: o Flatpickr só posiciona depois do onOpen
-            requestAnimationFrame(() => {
-                // offsetTop ignora a animação de abertura, que desloca o calendário
-                const caixa = instancia.calendarContainer;
-                const topo = caixa.offsetTop - window.scrollY;
-                const altura = caixa.offsetHeight;
+function iniciarFlatpickr() {
+    // Sem a biblioteca ou a tradução (abriria em inglês), usa o reserva
+    if (typeof flatpickr !== "function" || !flatpickr.l10ns?.pt) return false;
 
-                if (topo >= 0 && topo + altura <= window.innerHeight) return;
+    try {
+        const criado = flatpickr(campoData, {
+            dateFormat: "d/m/Y",
+            minDate: "today",
+            locale: "pt",
+            disable: [data => !atendeNoDia(data)], // só os dias do barbeiro
+            disableMobile: true,
+            allowInput: false,
+            // Tela baixa: se o calendário não couber na vista, rola a página até ele
+            onOpen: (datas, texto, instancia) => {
+                // espera um quadro: o Flatpickr só posiciona depois do onOpen
+                requestAnimationFrame(() => {
+                    // offsetTop ignora a animação de abertura, que desloca o calendário
+                    const caixa = instancia.calendarContainer;
+                    const topo = caixa.offsetTop - window.scrollY;
+                    const altura = caixa.offsetHeight;
 
-                const margem = Math.max(0, (window.innerHeight - altura) / 2);
-                window.scrollBy({ top: topo - margem, behavior: "instant" });
-                rolouParaCalendario = true;
-            });
-        },
-        // Se a rolagem escondeu o campo, traz ele de volta ao fechar
-        onClose: () => {
-            if (!rolouParaCalendario) return;
-            rolouParaCalendario = false;
+                    if (topo >= 0 && topo + altura <= window.innerHeight) return;
 
-            const campo = campoData.getBoundingClientRect();
-            const topo = document.querySelector("header").getBoundingClientRect().bottom;
+                    const margem = Math.max(0, (window.innerHeight - altura) / 2);
+                    window.scrollBy({ top: topo - margem, behavior: "instant" });
+                    rolouParaCalendario = true;
+                });
+            },
+            // Se a rolagem escondeu o campo, traz ele de volta ao fechar
+            onClose: () => {
+                if (!rolouParaCalendario) return;
+                rolouParaCalendario = false;
 
-            if (campo.top < topo || campo.bottom > window.innerHeight) {
-                campoData.scrollIntoView({ block: "center", behavior: "instant" });
+                const campo = campoData.getBoundingClientRect();
+                const topo = document.querySelector("header").getBoundingClientRect().bottom;
+
+                if (campo.top < topo || campo.bottom > window.innerHeight) {
+                    campoData.scrollIntoView({ block: "center", behavior: "instant" });
+                }
+            },
+            onChange: () => {
+                mostrarHorarios();
+                atualizarResumo();
             }
-        },
-        onChange: () => {
+        });
+
+        // A biblioteca engole o próprio erro e devolve uma lista vazia
+        if (!criado?.calendarContainer) return false;
+        calendario = criado;
+
+        // Sem o CSS dela, o calendário aparece solto no fim da página
+        return getComputedStyle(criado.calendarContainer).position === "absolute";
+    } catch (erro) {
+        console.warn("Flatpickr falhou:", erro);
+        return false;
+    }
+}
+
+/* ---------- Datas (valem para os dois calendários) ---------- */
+function paraISO(data) {
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
+    return `${data.getFullYear()}-${mes}-${dia}`; // hora local, sem UTC
+}
+
+// Aceita DD/MM/AAAA (Flatpickr) e AAAA-MM-DD (nativo). Devolve null se não existir
+function lerData() {
+    const br = campoData.value.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    const iso = campoData.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!br && !iso) return null;
+
+    const [dia, mes, ano] = (br ? br.slice(1) : iso.slice(1).reverse()).map(Number);
+    if (ano < 1000) return null; // ano ainda sendo digitado
+
+    const data = new Date(ano, mes - 1, dia);
+    const existe = data.getMonth() === mes - 1 && data.getDate() === dia;
+    return existe ? data : null;
+}
+
+function problemaNaData(data) {
+    if (!data) return "Escolha uma data válida.";
+
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    if (data < hoje) return "Essa data já passou. Escolha outra.";
+    if (data.getDay() === 0) return "Não atendemos aos domingos. Escolha outra data.";
+    if (barbeiroAtual && !atendeNoDia(data)) {
+        return `${BARBEIROS[barbeiroAtual].nome} não atende nesse dia. Escolha outra data.`;
+    }
+    return "";
+}
+
+function dataEscolhida() {
+    const data = lerData();
+    return data && !problemaNaData(data) ? data : null;
+}
+
+function textoData() { // sempre DD/MM/AAAA
+    const data = dataEscolhida();
+    return data ? paraISO(data).split("-").reverse().join("/") : "";
+}
+
+/* ---------- Calendário reserva (nativo do navegador) ---------- */
+function usarCalendarioNativo() {
+    try { calendario?.destroy(); } catch { /* instância incompleta */ }
+    calendario = null;
+    document.querySelectorAll(".flatpickr-calendar").forEach(sobra => sobra.remove());
+
+    // Campo novo: não herda eventos, classes nem "readonly" do Flatpickr
+    const novo = document.createElement("input");
+    novo.type = "date";
+    novo.id = "dataAgendamento";
+    novo.required = true;
+    novo.disabled = true; // libera quando escolher o barbeiro
+    novo.min = paraISO(new Date());
+    novo.setAttribute("aria-describedby", "avisoData");
+    campoData.replaceWith(novo);
+    campoData = novo;
+
+    avisoData = document.createElement("p");
+    avisoData.id = "avisoData";
+    avisoData.className = "campo-data-aviso";
+    avisoData.textContent = "Calendário simples ativo. Escolha o barbeiro primeiro.";
+    campoData.after(avisoData);
+
+    // Quem digita passa por datas incompletas: só apaga ao sair do campo
+    let digitando = false;
+    campoData.addEventListener("pointerdown", () => { digitando = false; });
+    campoData.addEventListener("keydown", evento => {
+        if (/^(\d|ArrowUp|ArrowDown)$/.test(evento.key)) digitando = true;
+    });
+    campoData.addEventListener("focus", () => { campoData.min = paraISO(new Date()); });
+
+    campoData.addEventListener("change", () => {
+        const data = lerData();
+        const problema = data ? problemaNaData(data) : "";
+        if (problema) {
+            if (!digitando) campoData.value = "";
+            avisar(problema, campoData);
+        }
+        mostrarHorarios(); // limpa o horário anterior
+        atualizarResumo();
+    });
+
+    campoData.addEventListener("blur", () => {
+        if (campoData.value && !dataEscolhida()) {
+            campoData.value = "";
             mostrarHorarios();
             atualizarResumo();
         }
     });
 }
 
+if (campoData && !iniciarFlatpickr()) usarCalendarioNativo();
 
 /* ==============================
    TECLA ESCAPE
@@ -297,11 +409,6 @@ function avisar(texto, campo) {
 }
 
 // Lê a data do campo (dd/mm/aaaa) e devolve um Date
-function lerData() {
-    const [dia, mes, ano] = campoData.value.split("/").map(Number);
-    return new Date(ano, mes - 1, dia);
-}
-
 // Transforma [1, 3, 5] em "seg, qua e sex"
 function listarDias(dias) {
     const nomes = dias.map(dia => DIAS_CURTOS[dia]);
@@ -350,11 +457,13 @@ function avisoHorarios(texto) {
 function mostrarHorarios() {
     if (!listaHorarios) return;
 
-    if (!barbeiroAtual || !campoData.value) {
+    const data = dataEscolhida();
+
+    if (!barbeiroAtual || !data) {
         return avisoHorarios("Escolha o barbeiro e a data para ver os horários.");
     }
 
-    const horarios = horariosLivres(lerData());
+    const horarios = horariosLivres(data);
 
     if (horarios.length === 0) {
         return avisoHorarios("Não há mais horários nesse dia. Escolha outra data.");
@@ -421,14 +530,14 @@ function atualizarResumo() {
 
     mostrar("resumoServico", servico && servico.nome);
     mostrar("resumoBarbeiro", barbeiro && barbeiro.nome);
-    mostrar("resumoData", campoData.value);
+    mostrar("resumoData", textoData());
     mostrar("resumoHorario", horario && horario.value);
     mostrar("resumoValor", servico && servico.preco);
 
     const passos = {
         passoServico: servico,
         passoBarbeiro: barbeiro,
-        passoData: campoData.value,
+        passoData: textoData(),
         passoHorario: horario,
         passoNome: nomeCliente.value.trim()
     };
@@ -448,6 +557,12 @@ function trocarBarbeiro(id) {
     if (calendario) {
         calendario.clear();
         calendario.redraw(); // refaz os dias liberados
+    } else {
+        campoData.value = "";
+        if (avisoData) {
+            const { nome, dias } = BARBEIROS[id];
+            avisoData.textContent = `Calendário simples ativo. ${nome} atende: ${listarDias(dias)}.`;
+        }
     }
 
     mostrarHorarios();
@@ -488,6 +603,17 @@ if (formAgendamento && mensagem && campoData && nomeCliente && listaServicos && 
         if (!barbeiroAtual) return avisar("Escolha o barbeiro.", listaBarbeiros.querySelector("input"));
         if (!campoData.value) return avisar("Escolha a data.", campoData);
 
+        const data = lerData();
+        const problema = problemaNaData(data);
+        if (problema) {
+            // tira a data vencida e o horário junto
+            if (calendario) calendario.clear();
+            else campoData.value = "";
+            mostrarHorarios();
+            atualizarResumo();
+            return avisar(problema, campoData);
+        }
+
         const escolhido = formAgendamento.querySelector('input[name="horario"]:checked');
 
         if (!escolhido) {
@@ -498,12 +624,7 @@ if (formAgendamento && mensagem && campoData && nomeCliente && listaServicos && 
 
         const servico = SERVICOS[servicoAtual];
         const barbeiro = BARBEIROS[barbeiroAtual];
-        const data = lerData();
         const horario = escolhido.value;
-
-        if (!barbeiro.dias.includes(data.getDay())) {
-            return avisar(`${barbeiro.nome} não atende nesse dia.`, campoData);
-        }
 
         if (!horariosLivres(data).includes(horario)) {
             return avisar("Esse horário não está mais disponível. Escolha outro.", escolhido);
@@ -514,7 +635,7 @@ if (formAgendamento && mensagem && campoData && nomeCliente && listaServicos && 
             `Nome: ${nomeCliente.value.trim()}`,
             `Serviço: ${servico.nome} - ${servico.preco}`,
             `Barbeiro: ${barbeiro.nome}`,
-            `Data: ${campoData.value}`,
+            `Data: ${textoData()}`,
             `Horário: ${horario}`
         ].join("\n");
 
