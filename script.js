@@ -122,7 +122,7 @@ function fecharImagem() {
     if (!lightbox || !lightbox.classList.contains("ativo")) return;
 
     lightbox.classList.remove("ativo");
-    if (itemAberto) itemAberto.focus();
+    if (itemAberto) itemAberto.focus({ preventScroll: true }); // não rola a página
 }
 
 if (lightbox && imagemAmpliada && fecharLightbox) {

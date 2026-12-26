@@ -1683,3 +1683,10 @@ body:has(.demo-whatsapp[open]) { overflow: hidden; }
     color: #bbb;
     font-size: 13px;
 }
+
+/* FOTO AMPLIADA: a página de trás não rola */
+body:has(.lightbox.ativo) { overflow: hidden; }
+/* guarda o lugar da barra de rolagem, para o layout não pular de lado */
+html:has(.lightbox.ativo) { scrollbar-gutter: stable; }
+/* no toque, arrastar não rola a página; o zoom com dois dedos continua */
+.lightbox.ativo { touch-action: pinch-zoom; }
