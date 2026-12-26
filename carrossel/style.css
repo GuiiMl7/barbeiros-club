@@ -1680,3 +1680,23 @@ body:has(.lightbox.ativo) { overflow: hidden; }
     #ampliadaAnterior { left: 12px; }
     #ampliadaProxima { right: 12px; }
 }
+
+/* CALENDÁRIO RESERVA (quando o Flatpickr não carrega) */
+#dataAgendamento[type="date"] {
+    display: block;
+    min-width: 0;
+    -webkit-appearance: none;
+    appearance: none;
+    accent-color: #c49b53;
+}
+
+#dataAgendamento[type="date"]:focus-visible {
+    outline: 3px solid #f0b94f;
+    outline-offset: 2px;
+}
+
+.campo-data-aviso {
+    margin-top: 8px;
+    color: #bbb;
+    font-size: 13px;
+}
