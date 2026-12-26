@@ -152,7 +152,28 @@ function fecharImagem() {
     if (!lightbox || !lightbox.classList.contains("ativo")) return;
 
     lightbox.classList.remove("ativo");
-    if (itemAberto) itemAberto.focus({ preventScroll: true }); // não mexe no carrossel nem na página
+
+    // O carrossel acompanha a última foto vista
+    itemAberto = itensGaleria[fotoAmpliada];
+    sincronizarCarrossel(fotoAmpliada);
+    itemAberto.focus({ preventScroll: true }); // não rola a página
+}
+
+// Leva o carrossel à foto na hora, sem animação
+function sincronizarCarrossel(indice) {
+    if (!trilho || !botaoAnterior || !botaoProxima || !contadorFotos) return;
+
+    const animados = trilho.querySelectorAll(".galeria-item, .galeria-item img");
+    animados.forEach(elemento => { elemento.style.transition = "none"; });
+
+    clearTimeout(esperaRolagem); // descarta ajuste pendente de uma rolagem anterior
+    marcarDestaque(indice);      // destaque, contador e setas
+    irPara(indice, false);       // posição e destino das setas
+
+    // Devolve as transições depois que a tela já foi desenhada
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        animados.forEach(elemento => { elemento.style.transition = ""; });
+    }));
 }
 
 if (lightbox && imagemAmpliada && fecharLightbox) {
