@@ -247,9 +247,19 @@ if (lightbox && imagemAmpliada && fecharLightbox) {
 
     lightbox.addEventListener("pointercancel", () => { inicio = null; });
 
-    // Fecha ao clicar fora da imagem (arrastar não fecha)
+    // Área da foto parada. offsetLeft/Top ignoram o translateX da animação
+    // (a ampliada é "fixed" na tela toda, então vale a posição do clique)
+    const dentroDaFoto = (x, y) =>
+        x >= imagemAmpliada.offsetLeft &&
+        x <= imagemAmpliada.offsetLeft + imagemAmpliada.offsetWidth &&
+        y >= imagemAmpliada.offsetTop &&
+        y <= imagemAmpliada.offsetTop + imagemAmpliada.offsetHeight;
+
+    // Fecha ao clicar fora da foto (arrastar não fecha)
     lightbox.addEventListener("click", evento => {
-        if (evento.target === lightbox && !arrastou) fecharImagem();
+        // botões e legenda não contam; a foto em movimento pode estar fora do lugar
+        const noFundo = evento.target === lightbox || evento.target === imagemAmpliada;
+        if (noFundo && !arrastou && !dentroDaFoto(evento.clientX, evento.clientY)) fecharImagem();
         arrastou = false;
     });
 }
